@@ -38,6 +38,8 @@ a{color:var(--deep)}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 8px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;border:1.5px solid var(--line);background:var(--card);border-radius:99px;padding:8px 14px;min-height:40px;font-weight:600;font-size:15px;cursor:pointer;white-space:nowrap}
+.chip.ctry{border-color:var(--sea)}
+.csep{flex:none;width:1px;background:var(--line);margin:4px 2px}
 .chip small{color:var(--mute);font-weight:600;margin-left:4px}
 .chip[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
 .chip[aria-pressed=true] small{color:#cfe9ee}
@@ -157,7 +159,7 @@ textarea{width:100%;min-height:64px;border:1.5px solid var(--line);border-radius
 <body>
 <header class="hero">
   <div class="sun" aria-hidden="true"></div>
-  <h1>Playa 2027 en Brasil</h1>
+  <h1>Playa 2027: Brasil y Costa Rica</h1>
   <p>Del viernes 19 al domingo 28 de marzo, 9 noches, para dos. Lugares lindos, cerca del mar y con comida a mano.</p>
   <div class="stats" id="stats"></div>
   <svg class="waves" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path class="w1" d="M0 40 C 240 80 480 0 720 30 S 1200 70 1440 30 V90 H0Z"/><path class="w2" d="M0 60 C 260 95 520 30 760 55 S 1220 85 1440 52 V90 H0Z"/></svg>
@@ -172,14 +174,15 @@ textarea{width:100%;min-height:64px;border:1.5px solid var(--line);border-radius
   <div class="grid" id="grid"></div>
   <div id="morebox"></div>
   <p class="status" id="status"></p>
-  <div class="foot">Precios de Booking y Airbnb para 2 adultos del 19 al 28/3/2027, relevados el 11 y 12/11/2026 (pueden haber cambiado). Vuelos de Google Flights, ida y vuelta para los dos. Comidas y traslados son estimaciones. Fotos tomadas de cada ficha: las generales y las de la habitación cotizada. Solo están los lugares para dos que, con el vuelo más barato, dan un viaje de US$ 4.400 o menos, con buena nota y cerca del mar.</div>
+  <div class="foot">Precios de Booking y Airbnb para 2 adultos del 19 al 28/3/2027, relevados el 11 y 12/11/2026; Costa Rica y las zonas nuevas de Brasil (Morro de São Paulo, Boipeba, Itacaré, Barra Grande, Caraíva, João Pessoa, Carneiros y Tamandaré, São Miguel do Gostoso), el 29/11/2026. Pueden haber cambiado. En esas zonas nuevas, la distancia al mar es en línea recta hasta la orilla y los restaurantes y playas cercanas salen de OpenStreetMap. Búzios y São Sebastião (Sudeste) se sacaron por el riesgo de El Niño. Vuelos de Google Flights, ida y vuelta para los dos. Comidas y traslados son estimaciones. Fotos tomadas de cada ficha: las generales y las de la habitación cotizada. Solo están los lugares para dos que, con el vuelo más barato, dan un viaje de US$ 4.400 o menos, con buena nota y cerca del mar.</div>
 </main>
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="pt"><div class="pc" id="pc"></div></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script>
 {
-const NAMES={mil:"Milagres y Patacho",jap:"Japaratinga y Maragogi",pipa:"Pipa",porto:"Porto de Galinhas",buz:"Búzios",arr:"Arraial d'Ajuda",tra:"Trancoso",pdf:"Praia do Forte",mcz:"Maceió",nat:"Natal",ssb:"São Sebastião",sau:"Costa do Sauípe"};
-const ORDER=["pipa","nat","mil","jap","mcz","porto","pdf","sau","arr","tra","buz","ssb"];
+const NAMES={smg:"São Miguel do Gostoso",jpa:"João Pessoa",crn:"Carneiros y Tamandaré",msp:"Morro de São Paulo",boi:"Boipeba",ita:"Itacaré",bgr:"Barra Grande (Maraú)",crv:"Caraíva",tmr:"Tamarindo",fla:"Flamingo y Conchal",hrm:"Playa Hermosa y El Coco",sam:"Sámara",nos:"Nosara",ste:"Santa Teresa",mil:"Milagres y Patacho",jap:"Japaratinga y Maragogi",pipa:"Pipa",porto:"Porto de Galinhas",buz:"Búzios",arr:"Arraial d'Ajuda",tra:"Trancoso",pdf:"Praia do Forte",mcz:"Maceió",nat:"Natal",ssb:"São Sebastião",sau:"Costa do Sauípe"};
+const ORDER=["smg","pipa","nat","jpa","crn","porto","mil","jap","mcz","pdf","sau","msp","boi","bgr","ita","arr","tra","crv","buz","ssb","tmr","fla","hrm","sam","nos","ste"];
+const CTRY={br:"Brasil",cr:"Costa Rica"};const ctryOf=z=>(D.zones[z]&&D.zones[z].country)||"br";
 const BUDGET=4000, NIGHTS=9;
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=n=>"US$ "+Math.round(n).toLocaleString("es-AR");
@@ -222,7 +225,7 @@ function zoneCovers(z){if(!CL[z])CL[z]=fetch("img/c-"+z+".json").then(r=>r.ok?r.
 const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){const im=e.target;io.unobserve(im);if(COV[im.dataset.k])im.src=COV[im.dataset.k];else zoneCovers(im.dataset.z)}})},{rootMargin:"400px"});
 /* lista */
 function list(){
-  let L=D.P.filter(h=>st.z==="all"||h.z===st.z);
+  let L=D.P.filter(h=>st.z==="all"||h.z===st.z||(CTRY[st.z]&&ctryOf(h.z)===st.z));
   const f=st.f;
   if(f.front)L=L.filter(h=>h.sea===0);
   if(f.bf)L=L.filter(h=>h.bf||h.ai);
@@ -238,12 +241,14 @@ function card(h){
   const tag=h.ai?"Todo incluido":h.sea===0?"Frente al mar":h.pick?"Recomendada":"";
   return '<div style="position:relative"><button class="heart" data-love="'+esc(h.k)+'" aria-pressed="'+saved(h)+'" aria-label="Guardar '+esc(h.name)+'">'+ic.heart+'</button>'+
     '<button class="card" data-open="'+esc(h.k)+'"><div class="ph">'+(h.ph&&h.ph.length?'<img alt="" loading="lazy" decoding="async" src="'+IU(h,0,false)+'">':'')+''+(tag?'<span class="tag">'+tag+'</span>':'')+'<span class="price">'+fmt(h.p)+' <small>9 noches</small></span></div>'+
-    '<h3>'+esc(h.name)+'</h3><div class="meta">'+(st.z==="all"?'<span class="zn">'+esc(z)+'</span>':'')+'<span class="sc">'+ic.star+(h.s==="b"?h.n.toFixed(1).replace(".",","):String(h.n).replace(".",","))+'</span>'+(h.sea!=null?'<span>'+ic.wave+dist(h.sea)+'</span>':'')+(nn?'<span>'+nn+' coment.</span>':'')+'</div></button></div>';
+    '<h3>'+esc(h.name)+'</h3><div class="meta">'+(!D.zones[st.z]?'<span class="zn">'+esc(z)+(st.z==="all"&&ctryOf(h.z)!=="br"?' · '+CTRY[ctryOf(h.z)]:'')+'</span>':'')+'<span class="sc">'+ic.star+(h.s==="b"?h.n.toFixed(1).replace(".",","):String(h.n).replace(".",","))+'</span>'+(h.sea!=null?'<span>'+ic.wave+dist(h.sea)+'</span>':'')+(nn?'<span>'+nn+' coment.</span>':'')+'</div></button></div>';
 }
 function render(){
+  if(!(st.z==="all"||CTRY[st.z]||D.zones[st.z]))st.z="all";
   const L=list();
   const cnt={};D.P.forEach(h=>cnt[h.z]=(cnt[h.z]||0)+1);
-  document.getElementById("chips").innerHTML='<button class="chip" data-z="all" aria-pressed="'+(st.z==="all")+'">Todo Brasil <small>'+D.P.length+'</small></button>'+ORDER.filter(z=>cnt[z]).map(z=>'<button class="chip" data-z="'+z+'" aria-pressed="'+(st.z===z)+'">'+esc(NAMES[z])+' <small>'+cnt[z]+'</small></button>').join("");
+  const cc={};D.P.forEach(h=>{const c=ctryOf(h.z);cc[c]=(cc[c]||0)+1});const cur=CTRY[st.z]?st.z:(st.z==="all"?null:ctryOf(st.z));
+  document.getElementById("chips").innerHTML='<button class="chip" data-z="all" aria-pressed="'+(st.z==="all")+'">Todo <small>'+D.P.length+'</small></button>'+Object.keys(CTRY).filter(c=>cc[c]).map(c=>'<button class="chip ctry" data-z="'+c+'" aria-pressed="'+(st.z===c)+'">'+CTRY[c]+' <small>'+cc[c]+'</small></button>').join("")+'<span class="csep" aria-hidden="true"></span>'+ORDER.filter(z=>cnt[z]&&(!cur||ctryOf(z)===cur)).map(z=>'<button class="chip" data-z="'+z+'" aria-pressed="'+(st.z===z)+'">'+esc(NAMES[z])+' <small>'+cnt[z]+'</small></button>').join("");
   const T=[["front","Frente al mar"],["bf","Con desayuno"],["pool","Con pileta"],["ai","Todo incluido"],["fit","Entra en US$ 4.000"]];
   const nl=D.P.filter(loved).length;const nf=T.filter(([k])=>st.f[k]).length;
   document.getElementById("tools").classList.toggle("open",!!st.fo);
@@ -267,7 +272,8 @@ function render(){
 const EN_NE="Pronóstico más seco y caluroso para el norte del Nordeste: más sol, pero el mar viene muy caliente y los corales de las piscinas naturales pueden estar blanqueados.";
 const EN_BA="Señal más débil que en el norte del Nordeste: probablemente más calor que lo normal, sin riesgo grande de lluvias.";
 const EN_SE="Verano muy caluroso, con días secos cortados por tormentas fuertes y localizadas.";
-const ENINO={pipa:EN_NE,nat:EN_NE,mil:EN_NE,jap:EN_NE,mcz:EN_NE,porto:EN_NE,pdf:EN_BA,sau:EN_BA,arr:EN_BA,tra:EN_BA,buz:EN_SE,ssb:EN_SE+" En la costa norte de São Paulo las lluvias fuertes pueden causar deslizamientos y cortar la ruta Rio-Santos."};
+const EN_CR="Marzo ya es temporada seca en Guanacaste y con El Niño se espera todavía más calor y sequía: sol casi asegurado, pero puede haber cortes o racionamiento de agua.";
+const ENINO={tmr:EN_CR,fla:EN_CR,hrm:EN_CR,sam:EN_CR,nos:EN_CR,ste:EN_CR,smg:EN_NE,jpa:EN_NE,crn:EN_NE,msp:EN_BA,boi:EN_BA,ita:EN_BA,bgr:EN_BA,crv:EN_BA,pipa:EN_NE,nat:EN_NE,mil:EN_NE,jap:EN_NE,mcz:EN_NE,porto:EN_NE,pdf:EN_BA,sau:EN_BA,arr:EN_BA,tra:EN_BA,buz:EN_SE,ssb:EN_SE+" En la costa norte de São Paulo las lluvias fuertes pueden causar deslizamientos y cortar la ruta Rio-Santos."};
 /* mapas */
 const TILE="https://tile.openstreetmap.org/{z}/{x}/{y}.png",ATTR='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
 const TOPT={maxZoom:19,attribution:ATTR,referrerPolicy:"strict-origin-when-cross-origin",crossOrigin:true};
