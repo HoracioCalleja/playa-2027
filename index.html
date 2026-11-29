@@ -269,8 +269,8 @@ const EN_BA="Señal más débil que en el norte del Nordeste: probablemente más
 const EN_SE="Verano muy caluroso, con días secos cortados por tormentas fuertes y localizadas.";
 const ENINO={pipa:EN_NE,nat:EN_NE,mil:EN_NE,jap:EN_NE,mcz:EN_NE,porto:EN_NE,pdf:EN_BA,sau:EN_BA,arr:EN_BA,tra:EN_BA,buz:EN_SE,ssb:EN_SE+" En la costa norte de São Paulo las lluvias fuertes pueden causar deslizamientos y cortar la ruta Rio-Santos."};
 /* mapas */
-const TILE="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",ATTR='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>';
-const TOPT={maxZoom:19,subdomains:"abcd",attribution:ATTR,referrerPolicy:"strict-origin-when-cross-origin"};
+const TILE="https://tile.openstreetmap.org/{z}/{x}/{y}.png",ATTR='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
+const TOPT={maxZoom:19,attribution:ATTR,referrerPolicy:"strict-origin-when-cross-origin",crossOrigin:true};
 let ZM=null,ZL=null,PM=null;
 function zoneMap(L){const el=document.getElementById("zmap");el.hidden=!st.map;if(!st.map||!window.L)return;
   if(!ZM){ZM=window.L.map(el,{scrollWheelZoom:false});window.L.tileLayer(TILE,TOPT).addTo(ZM);ZL=window.L.layerGroup().addTo(ZM)}
