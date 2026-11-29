@@ -7,6 +7,7 @@
 <title>Playa 2027 con Sofi</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
 <style>
 /* VOICE: relajado, de vacaciones, cero ruido.
    IDEA: un revistero de postales de playa: cada lugar es una postal que se da vuelta.
@@ -83,6 +84,15 @@ select{border:1.5px solid var(--line);background:var(--card);border-radius:10px;
 .info{padding:24px 28px 24px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:start}
 .il,.ir{display:flex;flex-direction:column;gap:14px}
 .ir .money{border-top:0;padding-top:0;background:var(--foam);border-radius:16px;padding:14px 16px}
+.pmap{height:260px;border-radius:14px;overflow:hidden;background:var(--foam);z-index:0}
+.mapnote{margin:6px 2px 0;font-size:13px;color:var(--mute)}
+.enino{margin:0;font-size:14px;background:var(--sand);border-radius:12px;padding:8px 12px}
+.dest .enino{grid-column:1/-1;font-size:13px}
+.zmap{height:min(62vh,560px);border-radius:18px;overflow:hidden;margin-top:16px;z-index:0;border:1px solid var(--line)}
+.pin{background:none;border:0}
+.pin span{display:inline-block;transform:translate(-50%,-100%);background:var(--card);color:var(--ink);border:1.5px solid var(--deep);border-radius:99px;padding:2px 8px;font:700 12px/1.4 "Nunito Sans",sans-serif;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.25);cursor:pointer}
+.pin.fav span{background:var(--coral);border-color:var(--coral);color:#fff}
+.leaflet-container{font:inherit}
 .thumbs{display:flex;gap:6px;overflow-x:auto;padding:8px 10px;background:#0a2a36;scrollbar-width:thin}
 .thumbs button{flex:none;width:76px;height:54px;padding:0;border:2px solid transparent;border-radius:8px;overflow:hidden;cursor:pointer;background:#123;opacity:.6}
 .thumbs button[aria-current]{border-color:#fff;opacity:1}
@@ -121,7 +131,7 @@ textarea{width:100%;min-height:64px;border:1.5px solid var(--line);border-radius
  .waves{height:48px}
  .chips{margin:0 -14px;padding:10px 14px 8px}.chip{padding:6px 12px;min-height:38px;font-size:14px}
  .tools{flex-wrap:wrap;gap:8px;padding-bottom:10px}
- .tools select{flex:1 1 auto}
+ .tools{flex-wrap:nowrap}.tools select{flex:1 1 0;min-width:0}.tools>.tog{flex:none}#mapbtn{order:3}.tools.open{flex-wrap:wrap}
  .fbtn{display:inline-flex;align-items:center}.fbtn[aria-expanded=true]{background:var(--foam);border-color:var(--sea)}
  .fpanel{display:none}.tools.open .fpanel{display:flex;flex-wrap:wrap;gap:8px;flex-basis:100%;order:5}
  .tools{flex-wrap:wrap;gap:6px}.tools .love{order:3}.count{display:none}.lt{display:none}.ls{display:inline}.tools select,.tog{padding:6px 10px}
@@ -158,12 +168,14 @@ textarea{width:100%;min-height:64px;border:1.5px solid var(--line);border-radius
 </div></div>
 <main class="wrap">
   <div id="dest"></div>
+  <div class="zmap" id="zmap" hidden></div>
   <div class="grid" id="grid"></div>
   <div id="morebox"></div>
   <p class="status" id="status"></p>
   <div class="foot">Precios de Booking y Airbnb para 2 adultos del 19 al 28/3/2027, relevados el 11 y 12/11/2026 (pueden haber cambiado). Vuelos de Google Flights, ida y vuelta para los dos. Comidas y traslados son estimaciones. Fotos tomadas de cada ficha: las generales y las de la habitación cotizada. Solo están los lugares para dos que, con el vuelo más barato, dan un viaje de US$ 4.400 o menos, con buena nota y cerca del mar.</div>
 </main>
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="pt"><div class="pc" id="pc"></div></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script>
 {
 const NAMES={mil:"Milagres y Patacho",jap:"Japaratinga y Maragogi",pipa:"Pipa",porto:"Porto de Galinhas",buz:"Búzios",arr:"Arraial d'Ajuda",tra:"Trancoso",pdf:"Praia do Forte",mcz:"Maceió",nat:"Natal",ssb:"São Sebastião",sau:"Costa do Sauípe"};
@@ -238,16 +250,39 @@ function render(){
   document.getElementById("tools").innerHTML='<select id="sort" aria-label="Ordenar"><option value="rec">Recomendados</option><option value="cheap">Más baratos</option><option value="nota">Mejor nota</option><option value="mar">Más cerca del mar</option></select>'+
     '<button class="tog fbtn" id="fbtn" aria-expanded="'+!!st.fo+'">Filtros'+(nf?' · '+nf:'')+'</button>'+
     '<div class="fpanel">'+T.map(([k,t])=>'<button class="tog" data-f="'+k+'" aria-pressed="'+st.f[k]+'">'+t+'</button>').join("")+'</div>'+
-    '<button class="tog love" data-f="love" aria-pressed="'+st.f.love+'"><span class="lt">Nuestra lista</span><span class="ls">Lista</span> ('+nl+')</button><span class="count">'+L.length+' lugares</span>';
+    '<button class="tog love" data-f="love" aria-pressed="'+st.f.love+'"><span class="lt">Nuestra lista</span><span class="ls">Lista</span> ('+nl+')</button><button class="tog" id="mapbtn" aria-pressed="'+!!st.map+'">Mapa</button><span class="count">'+L.length+' lugares</span>';
   document.getElementById("sort").value=st.sort;
-  const z=D.zones[st.z];
+  const z=D.zones[st.z];const en=ENINO[st.z];
   document.getElementById("dest").innerHTML=z?'<div class="dest"><div><h2>'+esc(NAMES[st.z])+'</h2><p>Comidas ≈ '+fmt(z.food)+' por día · traslados ≈ '+fmt(z.transfer)+(z.mon?' · '+esc(z.mon):'')+'</p></div><div class="fl"><span>Vuelo más corto<b>'+fmt(z.comfy[0])+'</b>'+esc(z.comfy[1])+'</span><span>Más barato<b>'+fmt(z.cheap[0])+'</b>'+esc(z.cheap[1])+'</span><a href="'+esc(z.gf)+'" target="_blank" rel="noopener">Ver vuelos</a></div></div>':"";
+  if(en){const d=document.querySelector("#dest .dest");if(d)d.insertAdjacentHTML("beforeend",'<p class="enino"><b>El Niño 2027:</b> '+esc(en)+'</p>')}
+  zoneMap(L);
   const V=L.slice(0,st.limit);
   document.getElementById("grid").innerHTML=V.length?V.map(card).join(""):'<p class="empty">Nada con esos filtros. Probá sacando alguno.</p>';
   document.getElementById("morebox").innerHTML=L.length>st.limit?'<button class="more" id="more">Ver más ('+(L.length-st.limit)+')</button>':"";
   const mb=document.getElementById("more");if(mb)moreIO.observe(mb);
   document.getElementById("status").textContent=statusTxt();
 }
+
+/* El Niño 2026-27: nota por destino */
+const EN_NE="Pronóstico más seco y caluroso para el norte del Nordeste: más sol, pero el mar viene muy caliente y los corales de las piscinas naturales pueden estar blanqueados.";
+const EN_BA="Señal más débil que en el norte del Nordeste: probablemente más calor que lo normal, sin riesgo grande de lluvias.";
+const EN_SE="Verano muy caluroso, con días secos cortados por tormentas fuertes y localizadas.";
+const ENINO={pipa:EN_NE,nat:EN_NE,mil:EN_NE,jap:EN_NE,mcz:EN_NE,porto:EN_NE,pdf:EN_BA,sau:EN_BA,arr:EN_BA,tra:EN_BA,buz:EN_SE,ssb:EN_SE+" En la costa norte de São Paulo las lluvias fuertes pueden causar deslizamientos y cortar la ruta Rio-Santos."};
+/* mapas */
+const TILE="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",ATTR='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
+let ZM=null,ZL=null,PM=null;
+function zoneMap(L){const el=document.getElementById("zmap");el.hidden=!st.map;if(!st.map||!window.L)return;
+  if(!ZM){ZM=window.L.map(el,{scrollWheelZoom:false});window.L.tileLayer(TILE,{maxZoom:19,attribution:ATTR}).addTo(ZM);ZL=window.L.layerGroup().addTo(ZM)}
+  ZL.clearLayers();const pts=[];
+  L.filter(h=>h.ll).forEach(h=>{pts.push(h.ll);const ic=window.L.divIcon({className:"pin"+(saved(h)?" fav":""),html:"<span>"+fmt(h.p)+"</span>",iconSize:null});
+    window.L.marker(h.ll,{icon:ic,title:h.name,riseOnHover:true}).on("click",()=>open(h.k)).addTo(ZL)});
+  setTimeout(()=>{ZM.invalidateSize();if(pts.length)ZM.fitBounds(pts,{padding:[30,30],maxZoom:15})},30)}
+function propMap(h){if(PM){PM.remove();PM=null}const el=document.getElementById("pmap");if(!el||!h.ll||!window.L)return;
+  PM=window.L.map(el,{scrollWheelZoom:false,zoomControl:true}).setView(h.ll,15);window.L.tileLayer(TILE,{maxZoom:19,attribution:ATTR}).addTo(PM);
+  D.P.filter(o=>o.z===h.z&&o.ll&&o.k!==h.k).forEach(o=>window.L.circleMarker(o.ll,{radius:5,color:"#0b4f6c",weight:1,fillColor:"#36c9cf",fillOpacity:.7}).bindTooltip(esc(o.name)+" · "+fmt(o.p)).on("click",()=>open(o.k)).addTo(PM));
+  if(h.s==="a")window.L.circle(h.ll,{radius:250,color:"#f2603f",weight:1.5,fillColor:"#f2603f",fillOpacity:.15}).addTo(PM);
+  window.L.circleMarker(h.ll,{radius:10,color:"#fff",weight:3,fillColor:"#f2603f",fillOpacity:1}).addTo(PM).bindTooltip(esc(h.name),{permanent:false});
+  setTimeout(()=>PM&&PM.invalidateSize(),60)}
 /* postal flotante */
 const moreIO=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){moreIO.unobserve(e.target);st.limit+=48;render()}})},{rootMargin:"600px"});
 let cur=null, GAL={},BL={};
@@ -271,14 +306,18 @@ function postal(){
    '<div class="fact"><span>Para comer</span><b>'+(h.rest&&h.rest[0]?dist(h.rest[0][1]):'sin dato')+'</b>'+(h.rest&&h.rest.length?esc(h.rest.map(r=>r[0]).join(", ")):'')+'</div>'+
    (h.ctr!=null?'<div class="fact"><span>Centro</span><b>'+(h.ctrA?'≈ ':'')+dist(h.ctr)+'</b></div>':'')+
    (h.beaches&&h.beaches.length>1?'<div class="fact"><span>Otras playas</span><div>'+esc(h.beaches.slice(1,3).map(b=>b[0].replace(/^Playa (de )?/,"")+" "+dist(b[1])).join(" · "))+'</div></div>':'')+'</div>'+
-   (sv.length?'<div class="pills">'+sv.map(x=>'<span class="pill">'+x+'</span>').join("")+'</div>':'')+'</div><div class="ir">'+money(h)+
+   (sv.length?'<div class="pills">'+sv.map(x=>'<span class="pill">'+x+'</span>').join("")+'</div>':'')+
+   '</div><div class="ir">'+money(h)+
    '<div class="acts"><a class="btn" href="'+esc(h.url)+'" target="_blank" rel="noopener">Ver en '+(h.s==="b"?"Booking":"Airbnb")+'</a><button class="btn l love" data-love="'+esc(h.k)+'" aria-pressed="'+saved(h)+'">'+(saved(h)?"Guardado":"Guardar")+'</button></div>'+
+   (h.ll?'<div class="mapbox"><div id="pmap" class="pmap" role="img" aria-label="Mapa de la ubicación"></div><p class="mapnote">'+(h.s==="a"?'Ubicación aproximada: Airbnb muestra la zona, no la dirección exacta. ':'')+'<a href="https://www.google.com/maps/search/?api=1&query='+h.ll[0]+','+h.ll[1]+'" target="_blank" rel="noopener">Abrir en Google Maps</a></p></div>':'')+
+   (ENINO[h.z]?'<p class="enino"><b>El Niño 2027:</b> '+esc(ENINO[h.z])+'</p>':'')+
    '</div></div>';
+  propMap(h);
   const sp=document.getElementById("strip");if(sp)sp.addEventListener("scroll",()=>{const n=Math.round(sp.scrollLeft/sp.clientWidth);const c=document.getElementById("cnt");if(c)c.textContent=(n+1)+" / "+sp.children.length;const th=document.getElementById("thumbs");if(th){const b=th.children[n];th.querySelectorAll("[aria-current]").forEach(x=>{if(x!==b)x.removeAttribute("aria-current")});if(b&&!b.hasAttribute("aria-current")){b.setAttribute("aria-current","true");b.scrollIntoView({block:"nearest",inline:"nearest"})}}},{passive:true});
 }
 function open(k){cur=D.P.find(h=>h.k===k);if(!cur)return;if(!(history.state&&history.state.pc))history.pushState({pc:k},"");S.draft="";document.getElementById("ov").classList.add("on");document.body.style.overflow="hidden";postal();
   if(matchMedia("(hover:hover)").matches)setTimeout(()=>{const c=document.getElementById("close");if(c)c.focus()},30)}
-function close(fromPop){if(!fromPop&&history.state&&history.state.pc){history.back();return}cur=null;document.getElementById("ov").classList.remove("on");document.body.style.overflow=""}
+function close(fromPop){if(!fromPop&&history.state&&history.state.pc){history.back();return}cur=null;if(PM){PM.remove();PM=null}document.getElementById("ov").classList.remove("on");document.body.style.overflow=""}
 function slide(d){const sp=document.getElementById("strip");if(!sp)return;const i=Math.round(sp.scrollLeft/sp.clientWidth)+d;const t=sp.children[Math.max(0,Math.min(sp.children.length-1,i))];if(t)sp.scrollTo({left:t.offsetLeft,behavior:"smooth"})}
 function refresh(){render();if(cur){const t=document.getElementById("nt");if(t)S.draft=t.value;postal()}}
 document.addEventListener("click",e=>{
@@ -288,6 +327,7 @@ document.addEventListener("click",e=>{
   if(t.dataset.z){st.z=t.dataset.z;st.limit=48;remember();render();window.scrollTo({top:document.querySelector(".bar").offsetTop,behavior:"smooth"});return}
   if(t.dataset.f){st.f[t.dataset.f]=!st.f[t.dataset.f];st.limit=48;render();return}
   if(t.id==="fbtn"){st.fo=!st.fo;render();return}
+  if(t.id==="mapbtn"){st.map=!st.map;render();if(st.map)document.getElementById("zmap").scrollIntoView({behavior:"smooth",block:"start"});return}
   if(t.id==="more"){st.limit+=48;render();return}
   if(t.id==="close"){close();return}
   if(t.dataset.g){slide(+t.dataset.g);return}
