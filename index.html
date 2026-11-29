@@ -309,7 +309,7 @@ function postal(){
    (imgs.length>1?'<button class="nav p" data-g="-1" aria-label="Foto anterior">‹</button><button class="nav n" data-g="1" aria-label="Foto siguiente">›</button><span class="cnt" id="cnt">1 / '+imgs.length+'</span>':'')+'</div>'+
    (imgs.length>1?'<div class="thumbs" id="thumbs">'+imgs.map((_,i)=>'<button data-t="'+i+'" aria-label="Ver foto '+(i+1)+'"'+(i?'':' aria-current="true"')+'><img loading="lazy" alt="" src="'+IU(h,i,0)+'"></button>').join("")+'</div>':'')+
    '<div class="info"><button class="x" id="close" aria-label="Cerrar">×</button><div class="il"><div><h2 id="pt">'+esc(h.name)+'</h2><div class="sub">'+esc(z)+' · '+(h.s==="b"?"Booking":"Airbnb")+' · nota '+String(h.n).replace(".",",")+(h.rv?' ('+h.rv+' opiniones)':'')+(room?'<br>'+esc(room):'')+'</div></div>'+
-   '<div class="facts"><div class="fact"><span>Mar</span><b>'+dist(h.sea)+'</b>'+(h.beaches&&h.beaches[0]?esc(h.beaches[0][0].replace(/^Playa (de )?/,"")):(h.seaTxt?esc(h.seaTxt).slice(0,80):''))+'</div>'+
+   '<div class="facts"><div class="fact"><span>Mar</span><b>'+dist(h.sea)+'</b>'+(h.beaches&&h.beaches[0]&&h.beaches[0][1]<=1500?esc(h.beaches[0][0].replace(/^Playa (de )?/,"")):(h.seaTxt?esc(h.seaTxt).slice(0,80):''))+'</div>'+
    '<div class="fact"><span>Para comer</span><b>'+(h.rest&&h.rest[0]?dist(h.rest[0][1]):'sin dato')+'</b>'+(h.rest&&h.rest.length?esc(h.rest.map(r=>r[0]).join(", ")):'')+'</div>'+
    (h.ctr!=null?'<div class="fact"><span>Centro</span><b>'+(h.ctrA?'≈ ':'')+dist(h.ctr)+'</b></div>':'')+
    (h.beaches&&h.beaches.length>1?'<div class="fact"><span>Otras playas</span><div>'+esc(h.beaches.slice(1,3).map(b=>b[0].replace(/^Playa (de )?/,"")+" "+dist(b[1])).join(" · "))+'</div></div>':'')+'</div>'+
