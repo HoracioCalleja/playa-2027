@@ -38,14 +38,15 @@ a{color:var(--deep)}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 8px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;border:1.5px solid var(--line);background:var(--card);border-radius:99px;padding:8px 14px;min-height:40px;font-weight:600;font-size:15px;cursor:pointer;white-space:nowrap}
-.chip.ctry{border-color:var(--sea)}
+.chip.ctry{font-weight:700}
 .csep{flex:none;width:1px;background:var(--line);margin:4px 2px}
 .chip small{color:var(--mute);font-weight:600;margin-left:4px}
-.chip[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
-.chip[aria-pressed=true] small{color:#cfe9ee}
+.chip[aria-pressed=true]{background:light-dark(#0b4f6c,#36c9cf);border-color:light-dark(#0b4f6c,#36c9cf);color:light-dark(#fff,#04202a)}
+.chip[aria-pressed=true] small{color:light-dark(#cfe9ee,#0b3142)}
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:0 0 12px}
 .tog{border:1.5px solid var(--line);background:transparent;border-radius:10px;padding:6px 12px;min-height:38px;font-size:14px;font-weight:600;cursor:pointer}
-.tog[aria-pressed=true]{background:var(--foam);border-color:var(--sea);color:var(--ink)}
+.tog[aria-pressed=true]{background:light-dark(#0f9fa8,#36c9cf);border-color:light-dark(#0f9fa8,#36c9cf);color:light-dark(#fff,#04202a)}
+.fpanel .tog[aria-pressed=true]::before{content:"✓ "}
 .tog.love[aria-pressed=true]{background:var(--coral);border-color:var(--coral);color:#fff}
 select{border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:6px 10px;min-height:38px;font-size:14px;font-weight:600}
 .fbtn{display:none}.fpanel{display:contents}.ls{display:none}
@@ -134,7 +135,7 @@ textarea{width:100%;min-height:64px;border:1.5px solid var(--line);border-radius
  .chips{margin:0 -14px;padding:10px 14px 8px}.chip{padding:6px 12px;min-height:38px;font-size:14px}
  .tools{flex-wrap:wrap;gap:8px;padding-bottom:10px}
  .tools{flex-wrap:nowrap}.tools select{flex:1 1 0;min-width:0}.tools>.tog{flex:none}#mapbtn{order:3}.tools.open{flex-wrap:wrap}
- .fbtn{display:inline-flex;align-items:center}.fbtn[aria-expanded=true]{background:var(--foam);border-color:var(--sea)}
+ .fbtn{display:inline-flex;align-items:center}.fbtn[aria-expanded=true]{border-color:var(--sea);box-shadow:inset 0 0 0 1px var(--sea)}
  .fpanel{display:none}.tools.open .fpanel{display:flex;flex-wrap:wrap;gap:8px;flex-basis:100%;order:5}
  .tools{flex-wrap:wrap;gap:6px}.tools .love{order:3}.count{display:none}.lt{display:none}.ls{display:inline}.tools select,.tog{padding:6px 10px}
  .dest{padding:12px 14px;margin-top:14px}.dest h2{font-size:21px}.dest .fl{gap:12px}
@@ -253,7 +254,7 @@ function render(){
   const nl=D.P.filter(loved).length;const nf=T.filter(([k])=>st.f[k]).length;
   document.getElementById("tools").classList.toggle("open",!!st.fo);
   document.getElementById("tools").innerHTML='<select id="sort" aria-label="Ordenar"><option value="rec">Recomendados</option><option value="cheap">Más baratos</option><option value="nota">Mejor nota</option><option value="mar">Más cerca del mar</option></select>'+
-    '<button class="tog fbtn" id="fbtn" aria-expanded="'+!!st.fo+'">Filtros'+(nf?' · '+nf:'')+'</button>'+
+    '<button class="tog fbtn" id="fbtn" aria-expanded="'+!!st.fo+'" aria-pressed="'+(nf>0)+'">Filtros'+(nf?' · '+nf:'')+'</button>'+
     '<div class="fpanel">'+T.map(([k,t])=>'<button class="tog" data-f="'+k+'" aria-pressed="'+st.f[k]+'">'+t+'</button>').join("")+'</div>'+
     '<button class="tog love" data-f="love" aria-pressed="'+st.f.love+'"><span class="lt">Nuestra lista</span><span class="ls">Lista</span> ('+nl+')</button><button class="tog" id="mapbtn" aria-pressed="'+!!st.map+'">Mapa</button><span class="count">'+L.length+' lugares</span>';
   document.getElementById("sort").value=st.sort;
