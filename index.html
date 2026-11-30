@@ -354,8 +354,8 @@ document.addEventListener("change",e=>{if(e.target.id==="sort"){st.sort=e.target
 document.addEventListener("keydown",e=>{if(!cur)return;if(e.key==="Escape")close();else if(e.target.tagName!=="TEXTAREA"&&e.key==="ArrowRight")slide(1);else if(e.target.tagName!=="TEXTAREA"&&e.key==="ArrowLeft")slide(-1)});
 fetch("data.json").then(r=>r.json()).then(j=>{D=j;D.P.forEach(h=>BY[h.k]=h);
   const nz=Object.keys(D.zones).length,lo=Math.min(...D.P.map(h=>h.p));
-  document.getElementById("stats").innerHTML='<span>'+D.P.length+' lugares para dos</span><span>'+nz+' destinos</span><span>desde '+fmt(lo)+' las 9 noches</span><span>tope '+fmt(BUDGET)+' el viaje</span>';
-  if(st.z!=="all"&&!D.zones[st.z])st.z="all";render();initShared()}).catch(()=>{document.getElementById("grid").innerHTML='<p class="empty">No se pudieron cargar los datos. Recargá la página.</p>'});
+  document.getElementById("stats").innerHTML='<span>'+D.P.length+' lugares para dos</span><span>'+nz+' destinos</span><span>desde '+fmt(lo)+' las 9 noches</span><span>presupuesto US$ 4.000 a 4.500 el viaje</span>';
+  if(st.z!=="all"&&!D.zones[st.z]&&!CTRY[st.z])st.z="all";render();initShared()}).catch(()=>{document.getElementById("grid").innerHTML='<p class="empty">No se pudieron cargar los datos. Recargá la página.</p>'});
 }
 </script>
 </body>
