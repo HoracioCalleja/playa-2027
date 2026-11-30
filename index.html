@@ -160,7 +160,7 @@ textarea{width:100%;min-height:64px;border:1.5px solid var(--line);border-radius
 <body>
 <header class="hero">
   <div class="sun" aria-hidden="true"></div>
-  <h1>Playa 2027: Brasil y Costa Rica</h1>
+  <h1>Playa 2027: Brasil, Costa Rica y el Caribe</h1>
   <p>Del viernes 19 al domingo 28 de marzo, 9 noches, para dos. Lugares lindos, cerca del mar y con comida a mano.</p>
   <div class="stats" id="stats"></div>
   <svg class="waves" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path class="w1" d="M0 40 C 240 80 480 0 720 30 S 1200 70 1440 30 V90 H0Z"/><path class="w2" d="M0 60 C 260 95 520 30 760 55 S 1220 85 1440 52 V90 H0Z"/></svg>
@@ -175,15 +175,15 @@ textarea{width:100%;min-height:64px;border:1.5px solid var(--line);border-radius
   <div class="grid" id="grid"></div>
   <div id="morebox"></div>
   <p class="status" id="status"></p>
-  <div class="foot">Precios de Booking y Airbnb para 2 adultos del 19 al 28/3/2027, relevados el 11 y 12/11/2026; Costa Rica y las zonas nuevas de Brasil (Morro de São Paulo, Boipeba, Itacaré, Barra Grande, Caraíva, João Pessoa, Carneiros y Tamandaré, São Miguel do Gostoso), el 29/11/2026. Pueden haber cambiado. En esas zonas nuevas, la distancia al mar es en línea recta hasta la orilla y los restaurantes y playas cercanas salen de OpenStreetMap. Búzios y São Sebastião (Sudeste) se sacaron por el riesgo de El Niño. Vuelos de Google Flights, ida y vuelta para los dos. Comidas y traslados son estimaciones. Fotos tomadas de cada ficha: las generales y las de la habitación cotizada. Solo están los lugares para dos que, con el vuelo más barato, dan un viaje de US$ 4.400 o menos, con buena nota y cerca del mar.</div>
+  <div class="foot">Precios de Booking y Airbnb para 2 adultos del 19 al 28/3/2027, relevados el 11 y 12/11/2026; Costa Rica y las zonas nuevas de Brasil (Morro de São Paulo, Boipeba, Itacaré, Barra Grande, Caraíva, João Pessoa, Carneiros y Tamandaré, São Miguel do Gostoso), el 29/11/2026; Curazao, República Dominicana, Panamá y Colombia, el 30/11/2026. Pueden haber cambiado. En esas zonas nuevas, la distancia al mar es en línea recta hasta la orilla y los restaurantes y playas cercanas salen de OpenStreetMap. Búzios y São Sebastião (Sudeste) se sacaron por el riesgo de El Niño. Vuelos de Google Flights, ida y vuelta para los dos. Comidas y traslados son estimaciones. Fotos tomadas de cada ficha: las generales y las de la habitación cotizada. Solo están los lugares para dos que, con el vuelo más barato, dan un viaje de US$ 4.400 o menos (US$ 4.500 en Curazao, República Dominicana, Panamá y Colombia), con buena nota y cerca del mar.</div>
 </main>
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="pt"><div class="pc" id="pc"></div></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script>
 {
-const NAMES={smg:"São Miguel do Gostoso",jpa:"João Pessoa",crn:"Carneiros y Tamandaré",msp:"Morro de São Paulo",boi:"Boipeba",ita:"Itacaré",bgr:"Barra Grande (Maraú)",crv:"Caraíva",tmr:"Tamarindo",fla:"Flamingo y Conchal",hrm:"Playa Hermosa y El Coco",sam:"Sámara",nos:"Nosara",ste:"Santa Teresa",mil:"Milagres y Patacho",jap:"Japaratinga y Maragogi",pipa:"Pipa",porto:"Porto de Galinhas",buz:"Búzios",arr:"Arraial d'Ajuda",tra:"Trancoso",pdf:"Praia do Forte",mcz:"Maceió",nat:"Natal",ssb:"São Sebastião",sau:"Costa do Sauípe"};
-const ORDER=["smg","pipa","nat","jpa","crn","porto","mil","jap","mcz","pdf","sau","msp","boi","bgr","ita","arr","tra","crv","buz","ssb","tmr","fla","hrm","sam","nos","ste"];
-const CTRY={br:"Brasil",cr:"Costa Rica"};const ctryOf=z=>(D.zones[z]&&D.zones[z].country)||"br";
+const NAMES={smg:"São Miguel do Gostoso",jpa:"João Pessoa",crn:"Carneiros y Tamandaré",msp:"Morro de São Paulo",boi:"Boipeba",ita:"Itacaré",bgr:"Barra Grande (Maraú)",crv:"Caraíva",tmr:"Tamarindo",fla:"Flamingo y Conchal",hrm:"Playa Hermosa y El Coco",sam:"Sámara",nos:"Nosara",ste:"Santa Teresa",mil:"Milagres y Patacho",jap:"Japaratinga y Maragogi",pipa:"Pipa",porto:"Porto de Galinhas",buz:"Búzios",arr:"Arraial d'Ajuda",tra:"Trancoso",pdf:"Praia do Forte",mcz:"Maceió",nat:"Natal",ssb:"São Sebastião",sau:"Costa do Sauípe",cur:"Curazao",puj:"Punta Cana y Bávaro",bay:"Bayahíbe",lte:"Las Terrenas",boc:"Bocas del Toro",cor:"Coronado y Playa Blanca",ven:"Playa Venao y Pedasí",ctg:"Cartagena",bar:"Barú y Rosario",smr:"Santa Marta",pal:"Palomino",adz:"San Andrés"};
+const ORDER=["smg","pipa","nat","jpa","crn","porto","mil","jap","mcz","pdf","sau","msp","boi","bgr","ita","arr","tra","crv","buz","ssb","tmr","fla","hrm","sam","nos","ste","cur","puj","bay","lte","boc","cor","ven","ctg","bar","smr","pal","adz"];
+const CTRY={br:"Brasil",cr:"Costa Rica",cw:"Curazao",do:"Rep. Dominicana",pa:"Panamá",co:"Colombia"};const ctryOf=z=>(D.zones[z]&&D.zones[z].country)||"br";
 const BUDGET=4000, NIGHTS=9;
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=n=>"US$ "+Math.round(n).toLocaleString("es-AR");
@@ -274,7 +274,11 @@ const EN_NE="Pronóstico más seco y caluroso para el norte del Nordeste: más s
 const EN_BA="Señal más débil que en el norte del Nordeste: probablemente más calor que lo normal, sin riesgo grande de lluvias.";
 const EN_SE="Verano muy caluroso, con días secos cortados por tormentas fuertes y localizadas.";
 const EN_CR="Marzo ya es temporada seca en Guanacaste y con El Niño se espera todavía más calor y sequía: sol casi asegurado, pero puede haber cortes o racionamiento de agua.";
-const ENINO={tmr:EN_CR,fla:EN_CR,hrm:EN_CR,sam:EN_CR,nos:EN_CR,ste:EN_CR,smg:EN_NE,jpa:EN_NE,crn:EN_NE,msp:EN_BA,boi:EN_BA,ita:EN_BA,bgr:EN_BA,crv:EN_BA,pipa:EN_NE,nat:EN_NE,mil:EN_NE,jap:EN_NE,mcz:EN_NE,porto:EN_NE,pdf:EN_BA,sau:EN_BA,arr:EN_BA,tra:EN_BA,buz:EN_SE,ssb:EN_SE+" En la costa norte de São Paulo las lluvias fuertes pueden causar deslizamientos y cortar la ruta Rio-Santos."};
+const EN_CW="Isla árida y fuera de la zona de huracanes: El Niño casi no la toca, como mucho un poco más de calor. Lluvia en marzo: casi nula.";
+const EN_DO="Con El Niño se espera menos lluvia y más calor en el Caribe dominicano. El riesgo real es el sargazo: para 2027 se pronostica una temporada muy fuerte y la costa este (Punta Cana y Bávaro) es la más expuesta; Bayahíbe, en la costa sur, suele zafar mejor.";
+const EN_PA="El instituto de meteorología de Panamá anticipa una temporada seca más seca y calurosa de lo normal, con El Niño hasta mayo de 2027. En marzo: sol casi seguro (Bocas del Toro, del lado Caribe, puede tener algún chaparrón).";
+const EN_CO="El IDEAM prevé menos lluvia y más calor en el Caribe colombiano; lo más fuerte sería entre diciembre y enero y en marzo El Niño ya se estaría debilitando. Marzo es temporada seca: sol casi seguro, puede hacer mucho calor.";
+const ENINO={cur:EN_CW,puj:EN_DO,bay:EN_DO,lte:EN_DO,boc:EN_PA,cor:EN_PA,ven:EN_PA,ctg:EN_CO,bar:EN_CO,smr:EN_CO,pal:EN_CO,adz:EN_CO,tmr:EN_CR,fla:EN_CR,hrm:EN_CR,sam:EN_CR,nos:EN_CR,ste:EN_CR,smg:EN_NE,jpa:EN_NE,crn:EN_NE,msp:EN_BA,boi:EN_BA,ita:EN_BA,bgr:EN_BA,crv:EN_BA,pipa:EN_NE,nat:EN_NE,mil:EN_NE,jap:EN_NE,mcz:EN_NE,porto:EN_NE,pdf:EN_BA,sau:EN_BA,arr:EN_BA,tra:EN_BA,buz:EN_SE,ssb:EN_SE+" En la costa norte de São Paulo las lluvias fuertes pueden causar deslizamientos y cortar la ruta Rio-Santos."};
 /* mapas */
 const TILE="https://tile.openstreetmap.org/{z}/{x}/{y}.png",ATTR='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
 const TOPT={maxZoom:19,attribution:ATTR,referrerPolicy:"strict-origin-when-cross-origin",crossOrigin:true};
